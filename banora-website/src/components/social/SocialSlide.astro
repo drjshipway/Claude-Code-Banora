@@ -6,8 +6,10 @@
  * and screenshotted or puppeteered to PNG. Every element is built with
  * CSS / SVG so it exports crisp at any pixel density.
  *
- * Also supports 1080×1350 (portrait) and 1080×1920 (story) via the
- * `format` prop — internal layout adapts automatically.
+ * Supports 1080×1350 (portrait) and 1080×1920 (story) via the `format` prop,
+ * and two colour themes via `slide.theme`:
+ *   - 'light-blue'  : soft sky-blue gradient, navy text + CTA (default)
+ *   - 'navy-gold'   : deep navy background, gold accents (#D4A853)
  */
 
 import type { SocialSlide } from '../../data/socialSlides';
@@ -26,12 +28,14 @@ const dimensions = {
   story:    { w: 1080, h: 1920 },
 }[format];
 
+const theme = slide.theme ?? 'light-blue';
+
 // Render headline with <em> accent inline
 const headlineHtml = slide.headline;
 ---
 
 <div
-  class:list={['slide', `slide--${format}`]}
+  class:list={['slide', `slide--${format}`, `theme-${theme}`]}
   style={`--slide-w: ${dimensions.w}px; --slide-h: ${dimensions.h}px;`}
   data-slug={slide.slug}
 >
@@ -39,35 +43,34 @@ const headlineHtml = slide.headline;
   <div class="bg-gradient"></div>
   <div class="bg-radial"></div>
 
-  {/* Sparkle / particle overlay — 60 randomly placed stars */}
+  {/* Sparkle / particle overlay */}
   <svg class="sparkles" aria-hidden="true" viewBox="0 0 1080 1080" preserveAspectRatio="xMidYMid slice">
     <defs>
-      <radialGradient id="sparkle" cx="50%" cy="50%" r="50%">
+      <radialGradient id={`sparkle-${slide.slug}`} cx="50%" cy="50%" r="50%">
         <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
         <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.4" />
         <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
       </radialGradient>
     </defs>
     {Array.from({ length: 70 }).map((_, i) => {
-      // Deterministic pseudo-random placement so SSR + CSR match
       const seed = i * 2654435761;
       const x = (seed & 0xffff) / 0xffff * 1080;
       const y = ((seed >> 16) & 0xffff) / 0xffff * 1080;
       const r = 1 + ((seed >> 8) & 0x7) * 0.6;
       const opacity = 0.25 + ((seed >> 12) & 0x7) * 0.08;
-      return <circle cx={x} cy={y} r={r} fill="url(#sparkle)" opacity={opacity} />;
+      return <circle cx={x} cy={y} r={r} fill={`url(#sparkle-${slide.slug})`} opacity={opacity} />;
     })}
   </svg>
 
-  {/* Top curved accent line — subtle architectural flourish */}
+  {/* Top curved accent line */}
   <svg class="top-arc" aria-hidden="true" viewBox="0 0 1080 200" preserveAspectRatio="none">
-    <path d="M 0 140 Q 540 20 1080 140" stroke="#5B9EC9" stroke-width="1.5" fill="none" opacity="0.35" />
-    <path d="M 0 160 Q 540 40 1080 160" stroke="#8FBFDD" stroke-width="1" fill="none" opacity="0.25" />
+    <path class="arc-stroke arc-stroke-1" d="M 0 140 Q 540 20 1080 140" stroke-width="1.5" fill="none" />
+    <path class="arc-stroke arc-stroke-2" d="M 0 160 Q 540 40 1080 160" stroke-width="1" fill="none" />
   </svg>
 
-  {/* Bottom curved accent — mirrors the top */}
+  {/* Bottom curved accent */}
   <svg class="bottom-arc" aria-hidden="true" viewBox="0 0 1080 120" preserveAspectRatio="none">
-    <path d="M 0 0 Q 540 100 1080 0" stroke="#5B9EC9" stroke-width="1.5" fill="none" opacity="0.3" />
+    <path class="arc-stroke arc-stroke-1" d="M 0 0 Q 540 100 1080 0" stroke-width="1.5" fill="none" />
   </svg>
 
   {/* ============ LOGO ============ */}
@@ -75,10 +78,16 @@ const headlineHtml = slide.headline;
     <img src="/images/logo-horizontal.png" alt="Banora Chiropractic" width="320" height="128" />
   </div>
 
-  {/* ============ HERO ANATOMY (right side) ============ */}
+  {/* ============ HERO IMAGE / GRAPHIC (right side) ============ */}
   <div class="hero-graphic">
     {slide.graphic === 'custom' && slide.heroImage ? (
-      <img src={slide.heroImage} alt="" />
+      <div class="photo-frame">
+        <div class="photo-glow"></div>
+        <div class="photo-clip">
+          <img src={slide.heroImage} alt="" />
+          <div class="photo-tint"></div>
+        </div>
+      </div>
     ) : (
       <SpineGraphic variant={slide.graphic} accent={slide.accent ?? 'full'} />
     )}
@@ -86,11 +95,11 @@ const headlineHtml = slide.headline;
 
   {/* ============ CONTENT (left side) ============ */}
   <div class="content">
-    {/* FUN FACT pill */}
+    {/* Badge pill */}
     <div class="badge">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#1B3A5C" stroke-width="2.4" />
-        <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="#1B3A5C" stroke-width="2.8" stroke-linecap="round" />
+        <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4" />
+        <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
       </svg>
       <span>{slide.badge}</span>
     </div>
@@ -132,16 +141,18 @@ const headlineHtml = slide.headline;
     height: var(--slide-h);
     overflow: hidden;
     font-family: 'Outfit', system-ui, -apple-system, sans-serif;
-    color: #1B3A5C;
     isolation: isolate;
     box-shadow: 0 30px 80px rgba(27, 58, 92, 0.18);
     border-radius: 6px;
   }
 
-  /* Layered gradient background — rich, never flat */
-  .bg-gradient {
-    position: absolute;
-    inset: 0;
+  /* -----------------------------------------------------
+     THEME: light-blue  (default — sky gradient, navy text)
+     ----------------------------------------------------- */
+  .slide.theme-light-blue { color: #1B3A5C; }
+
+  .theme-light-blue .bg-gradient {
+    position: absolute; inset: 0; z-index: 0;
     background: linear-gradient(
       180deg,
       #BFDCEF 0%,
@@ -149,45 +160,171 @@ const headlineHtml = slide.headline;
       #F1F8FC 70%,
       #FFFFFF 100%
     );
-    z-index: 0;
   }
-  .bg-radial {
-    position: absolute;
-    inset: 0;
+  .theme-light-blue .bg-radial {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background:
       radial-gradient(circle at 75% 45%, rgba(143, 191, 221, 0.45) 0%, transparent 55%),
       radial-gradient(circle at 20% 85%, rgba(212, 232, 245, 0.6) 0%, transparent 50%);
-    z-index: 1;
-    pointer-events: none;
+  }
+  .theme-light-blue .arc-stroke-1 { stroke: #5B9EC9; opacity: 0.35; }
+  .theme-light-blue .arc-stroke-2 { stroke: #8FBFDD; opacity: 0.25; }
+  .theme-light-blue .sparkles { mix-blend-mode: screen; }
+
+  .theme-light-blue .badge {
+    background: #FFFFFF;
+    color: #1B3A5C;
+    box-shadow:
+      0 4px 12px rgba(27, 58, 92, 0.08),
+      0 1px 3px rgba(27, 58, 92, 0.06),
+      inset 0 0 0 1px rgba(91, 158, 201, 0.25);
+  }
+  .theme-light-blue .headline { color: #1B3A5C; }
+  .theme-light-blue .headline :global(em) {
+    color: #2C5F8A;
+    background: linear-gradient(180deg, #2C5F8A 0%, #1B3A5C 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .theme-light-blue .card {
+    background: #FFFFFF;
+    color: #1B3A5C;
+    box-shadow:
+      0 6px 18px rgba(27, 58, 92, 0.08),
+      0 1px 3px rgba(27, 58, 92, 0.05),
+      inset 0 0 0 1px rgba(91, 158, 201, 0.15);
+  }
+  .theme-light-blue .card .check {
+    background: linear-gradient(135deg, #2C5F8A 0%, #1B3A5C 100%);
+    box-shadow: 0 2px 6px rgba(27, 58, 92, 0.25);
+  }
+  .theme-light-blue .sub-tagline { color: #1B3A5C; }
+  .theme-light-blue .cta-button {
+    background: linear-gradient(180deg, #2C5F8A 0%, #1B3A5C 100%);
+    color: #FFFFFF;
+    box-shadow:
+      0 12px 30px rgba(27, 58, 92, 0.35),
+      0 4px 10px rgba(27, 58, 92, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.15);
+  }
+  /* Photo tint for light theme */
+  .theme-light-blue .photo-tint {
+    background: linear-gradient(180deg, rgba(27, 58, 92, 0.08) 0%, rgba(143, 191, 221, 0.12) 100%);
+  }
+  .theme-light-blue .photo-glow {
+    background: radial-gradient(circle, rgba(91, 158, 201, 0.55) 0%, rgba(91, 158, 201, 0) 70%);
   }
 
-  /* Sparkle particles */
+  /* -----------------------------------------------------
+     THEME: navy-gold  (deep navy, gold CTA, white text)
+     ----------------------------------------------------- */
+  .slide.theme-navy-gold { color: #FFFFFF; }
+
+  .theme-navy-gold .bg-gradient {
+    position: absolute; inset: 0; z-index: 0;
+    background: linear-gradient(
+      165deg,
+      #0F2540 0%,
+      #1B3A5C 40%,
+      #22476D 70%,
+      #14304F 100%
+    );
+  }
+  .theme-navy-gold .bg-radial {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(circle at 78% 40%, rgba(212, 168, 83, 0.28) 0%, transparent 50%),
+      radial-gradient(circle at 15% 80%, rgba(44, 95, 138, 0.45) 0%, transparent 55%);
+  }
+  .theme-navy-gold .arc-stroke-1 { stroke: #D4A853; opacity: 0.45; }
+  .theme-navy-gold .arc-stroke-2 { stroke: #E8C87A; opacity: 0.3; }
+  .theme-navy-gold .sparkles { mix-blend-mode: screen; opacity: 0.85; }
+
+  .theme-navy-gold .badge {
+    background: linear-gradient(180deg, #F2D488 0%, #D4A853 100%);
+    color: #1B3A5C;
+    box-shadow:
+      0 6px 18px rgba(0, 0, 0, 0.35),
+      0 1px 2px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -2px 4px rgba(130, 90, 20, 0.3);
+  }
+  .theme-navy-gold .headline { color: #FFFFFF; }
+  .theme-navy-gold .headline :global(em) {
+    color: #D4A853;
+    background: linear-gradient(180deg, #F2D488 0%, #D4A853 50%, #B8902D 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 20px rgba(212, 168, 83, 0.4);
+  }
+  .theme-navy-gold .card {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow:
+      0 6px 18px rgba(0, 0, 0, 0.25),
+      0 1px 2px rgba(0, 0, 0, 0.2),
+      inset 0 0 0 1px rgba(212, 168, 83, 0.35);
+  }
+  .theme-navy-gold .card .check {
+    background: linear-gradient(135deg, #F2D488 0%, #D4A853 50%, #B8902D 100%);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .theme-navy-gold .card .check :global(svg) :global(path) {
+    stroke: #1B3A5C !important;
+  }
+  .theme-navy-gold .sub-tagline { color: #D4A853; }
+  .theme-navy-gold .cta-button {
+    background: linear-gradient(180deg, #F2D488 0%, #D4A853 50%, #B8902D 100%);
+    color: #1B3A5C;
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.5),
+      0 4px 10px rgba(212, 168, 83, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -3px 8px rgba(130, 90, 20, 0.3);
+  }
+  /* Photo tint for navy theme */
+  .theme-navy-gold .photo-tint {
+    background: linear-gradient(180deg, rgba(15, 37, 64, 0.18) 0%, rgba(15, 37, 64, 0.45) 100%);
+  }
+  .theme-navy-gold .photo-glow {
+    background: radial-gradient(circle, rgba(212, 168, 83, 0.6) 0%, rgba(212, 168, 83, 0) 70%);
+  }
+  .theme-navy-gold .photo-clip {
+    border: 3px solid rgba(212, 168, 83, 0.6);
+    box-shadow:
+      0 30px 60px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(212, 168, 83, 0.3),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  /* Navy logo needs white rendering */
+  .theme-navy-gold .logo img {
+    filter: brightness(0) invert(1);
+  }
+
+  /* =====================================================
+     SHARED LAYERS
+     ===================================================== */
   .sparkles {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 2;
-    pointer-events: none;
-    mix-blend-mode: screen;
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 2; pointer-events: none;
   }
-
-  /* Top decorative arc */
   .top-arc {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    width: 100%;
-    height: 200px;
-    z-index: 3;
-    pointer-events: none;
+    position: absolute; top: 0; left: 0; right: 0;
+    width: 100%; height: 200px;
+    z-index: 3; pointer-events: none;
   }
   .bottom-arc {
-    position: absolute;
-    bottom: 60px; left: 0; right: 0;
-    width: 100%;
-    height: 120px;
-    z-index: 3;
-    pointer-events: none;
+    position: absolute; bottom: 60px; left: 0; right: 0;
+    width: 100%; height: 120px;
+    z-index: 3; pointer-events: none;
   }
 
   /* =====================================================
@@ -195,34 +332,71 @@ const headlineHtml = slide.headline;
      ===================================================== */
   .logo {
     position: absolute;
-    top: 42px;
-    left: 52px;
+    top: 48px; left: 52px;
     z-index: 10;
   }
   .logo img {
-    height: 82px;
+    height: 130px;
     width: auto;
     display: block;
   }
 
   /* =====================================================
-     HERO ANATOMY GRAPHIC (right side)
+     HERO IMAGE / GRAPHIC (right side)
      ===================================================== */
   .hero-graphic {
     position: absolute;
-    right: -40px;
-    top: 120px;
-    width: 560px;
-    height: 760px;
+    right: 40px;
+    top: 220px;
+    width: 500px;
+    height: 660px;
     z-index: 4;
     pointer-events: none;
   }
   .hero-graphic :global(svg),
-  .hero-graphic :global(.spine-graphic),
-  .hero-graphic img {
+  .hero-graphic :global(.spine-graphic) {
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+
+  /* Framed photo treatment */
+  .photo-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .photo-glow {
+    position: absolute;
+    inset: -40px;
+    z-index: 0;
+    filter: blur(40px);
+    opacity: 0.9;
+  }
+  .photo-clip {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 32px;
+    overflow: hidden;
+    box-shadow:
+      0 30px 60px rgba(27, 58, 92, 0.3),
+      0 0 0 1px rgba(255, 255, 255, 0.4),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  .photo-clip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+  .photo-tint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: overlay;
   }
 
   /* =====================================================
@@ -230,60 +404,43 @@ const headlineHtml = slide.headline;
      ===================================================== */
   .content {
     position: absolute;
-    top: 170px;
+    top: 220px;
     left: 52px;
-    width: 620px;
+    width: 600px;
     z-index: 5;
     display: flex;
     flex-direction: column;
     gap: 28px;
   }
 
-  /* FUN FACT pill */
   .badge {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     padding: 14px 28px;
-    background: #FFFFFF;
     border-radius: 999px;
-    box-shadow:
-      0 4px 12px rgba(27, 58, 92, 0.08),
-      0 1px 3px rgba(27, 58, 92, 0.06),
-      inset 0 0 0 1px rgba(91, 158, 201, 0.25);
     width: fit-content;
     font-weight: 700;
     font-size: 22px;
     letter-spacing: 0.08em;
-    color: #1B3A5C;
   }
-  .badge svg {
-    flex-shrink: 0;
-  }
+  .badge svg { flex-shrink: 0; }
 
-  /* Headline */
   .headline {
     font-family: 'Outfit', sans-serif;
     font-weight: 800;
     font-size: 74px;
     line-height: 0.98;
     letter-spacing: -0.01em;
-    color: #1B3A5C;
     margin: 0;
     text-wrap: balance;
   }
   .headline :global(em) {
     font-style: normal;
     font-size: 1.25em;
-    color: #2C5F8A;
-    background: linear-gradient(180deg, #2C5F8A 0%, #1B3A5C 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
     font-weight: 900;
   }
 
-  /* Card stack */
   .cards {
     list-style: none;
     padding: 0;
@@ -296,16 +453,10 @@ const headlineHtml = slide.headline;
     display: flex;
     align-items: center;
     gap: 16px;
-    background: #FFFFFF;
     border-radius: 16px;
     padding: 18px 22px;
-    box-shadow:
-      0 6px 18px rgba(27, 58, 92, 0.08),
-      0 1px 3px rgba(27, 58, 92, 0.05),
-      inset 0 0 0 1px rgba(91, 158, 201, 0.15);
     font-size: 22px;
     font-weight: 500;
-    color: #1B3A5C;
     line-height: 1.25;
   }
   .card .check {
@@ -315,9 +466,7 @@ const headlineHtml = slide.headline;
     width: 34px;
     height: 34px;
     border-radius: 8px;
-    background: linear-gradient(135deg, #2C5F8A 0%, #1B3A5C 100%);
     flex-shrink: 0;
-    box-shadow: 0 2px 6px rgba(27, 58, 92, 0.25);
   }
 
   /* =====================================================
@@ -325,9 +474,7 @@ const headlineHtml = slide.headline;
      ===================================================== */
   .cta-block {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 64px;
+    left: 0; right: 0; bottom: 64px;
     z-index: 6;
     display: flex;
     flex-direction: column;
@@ -339,53 +486,38 @@ const headlineHtml = slide.headline;
     font-size: 26px;
     font-weight: 700;
     letter-spacing: 0.12em;
-    color: #1B3A5C;
     margin: 0;
   }
   .cta-button {
     display: inline-block;
     padding: 22px 72px;
-    background: linear-gradient(180deg, #2C5F8A 0%, #1B3A5C 100%);
-    color: #FFFFFF;
     border-radius: 999px;
     font-size: 26px;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-decoration: none;
-    box-shadow:
-      0 12px 30px rgba(27, 58, 92, 0.35),
-      0 4px 10px rgba(27, 58, 92, 0.25),
-      inset 0 1px 0 rgba(255, 255, 255, 0.25),
-      inset 0 -3px 8px rgba(0, 0, 0, 0.15);
     transition: transform 0.2s ease;
   }
-  .cta-button:hover {
-    transform: translateY(-2px);
-  }
+  .cta-button:hover { transform: translateY(-2px); }
 
   /* =====================================================
      FORMAT ADAPTATIONS
      ===================================================== */
   .slide--portrait .headline { font-size: 80px; }
-  .slide--portrait .content { top: 220px; width: 700px; }
-  .slide--portrait .hero-graphic { top: 200px; height: 900px; }
+  .slide--portrait .content { top: 220px; width: 650px; }
+  .slide--portrait .hero-graphic { top: 220px; height: 820px; }
 
-  .slide--story {
-    width: 1080px;
-    height: 1920px;
-  }
+  .slide--story { width: 1080px; height: 1920px; }
   .slide--story .content {
-    top: 380px;
-    width: 860px;
-    left: 110px;
+    top: 380px; width: 860px; left: 110px;
   }
   .slide--story .headline { font-size: 96px; }
   .slide--story .hero-graphic {
-    top: 860px;
+    top: 900px;
     right: 50%;
     transform: translateX(50%);
     width: 720px;
-    height: 900px;
+    height: 820px;
   }
   .slide--story .logo img { height: 110px; }
   .slide--story .logo { top: 80px; left: 80px; }
