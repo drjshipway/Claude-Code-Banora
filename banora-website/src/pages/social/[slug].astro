@@ -1,0 +1,97 @@
+---
+/**
+ * Individual social media slide — full size render for screenshotting.
+ *
+ * Supports ?format=square|portrait|story query param to switch dimensions.
+ */
+
+import { socialSlides, getSlide } from '../../data/socialSlides';
+import SocialSlide from '../../components/social/SocialSlide.astro';
+
+export function getStaticPaths() {
+  return socialSlides.map((slide) => ({
+    params: { slug: slide.slug },
+    props: { slide },
+  }));
+}
+
+const { slide } = Astro.props;
+const formatParam = Astro.url.searchParams.get('format');
+const format: 'square' | 'portrait' | 'story' =
+  formatParam === 'portrait' || formatParam === 'story' ? formatParam : 'square';
+---
+
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{slide.headline.replace(/<\/?em>/g, '')} — Slide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #2A2D33;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      font-family: 'Outfit', system-ui, sans-serif;
+    }
+    .toolbar {
+      width: 100%;
+      padding: 14px 24px;
+      background: #1B3A5C;
+      color: white;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      font-size: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .toolbar a {
+      color: #8FBFDD;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .toolbar a:hover { border-color: #5B9EC9; }
+    .toolbar a.active { background: #2C5F8A; color: white; }
+    .toolbar .spacer { flex: 1; }
+    .toolbar .hint { opacity: 0.75; font-size: 12px; }
+    .canvas {
+      margin: 40px 0;
+      transform-origin: top center;
+    }
+    /* Scale down to fit viewport if needed */
+    @media (max-width: 1200px) {
+      .canvas { transform: scale(0.6); margin-bottom: -40%; }
+    }
+    @media (max-width: 720px) {
+      .canvas { transform: scale(0.35); margin-bottom: -60%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="/social">← Back to gallery</a>
+    <div class="spacer"></div>
+    <a href={`/social/${slide.slug}?format=square`} class={format === 'square' ? 'active' : ''}>Square 1080×1080</a>
+    <a href={`/social/${slide.slug}?format=portrait`} class={format === 'portrait' ? 'active' : ''}>Portrait 1080×1350</a>
+    <a href={`/social/${slide.slug}?format=story`} class={format === 'story' ? 'active' : ''}>Story 1080×1920</a>
+    <div class="spacer"></div>
+    <span class="hint">Screenshot the slide below at actual size for social upload</span>
+  </div>
+
+  <div class="canvas">
+    <SocialSlide slide={slide} format={format} />
+  </div>
+</body>
+</html>

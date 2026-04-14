@@ -1,0 +1,240 @@
+---
+/**
+ * Stylised anatomical spine illustration for social media slides.
+ *
+ * Rendered entirely in SVG so it scales crisply at any export resolution.
+ * The active region (cervical / thoracic / lumbar / full) glows in a warm
+ * amber gradient to mirror the reference aesthetic.
+ */
+
+interface Props {
+  variant: 'spine-full' | 'spine-sitting' | 'spine-phone' | 'spine-headache' | 'spine-standing' | 'custom';
+  accent?: 'lumbar' | 'cervical' | 'thoracic' | 'full';
+  class?: string;
+}
+
+const { variant, accent = 'full', class: className = '' } = Astro.props;
+
+// Posture silhouette per variant — keeps the composition focused on
+// the affected region while the glow communicates the pain point.
+const isForwardHead = variant === 'spine-phone' || variant === 'spine-headache';
+const isSitting = variant === 'spine-sitting';
+---
+
+<div class:list={['spine-graphic', className]}>
+  <svg
+    viewBox="0 0 520 800"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    class="w-full h-full"
+  >
+    <defs>
+      <!-- Glow filter — outer halo around hot vertebrae -->
+      <filter id="spine-glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="8" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+
+      <!-- Amber hot-vertebra gradient -->
+      <linearGradient id="hotSpine" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFD27A" />
+        <stop offset="45%" stop-color="#FFA331" />
+        <stop offset="100%" stop-color="#E5651A" />
+      </linearGradient>
+
+      <!-- Cool translucent body gradient -->
+      <linearGradient id="bodyGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#A8D0E6" stop-opacity="0.95" />
+        <stop offset="55%" stop-color="#5B9EC9" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#2C5F8A" stop-opacity="0.2" />
+      </linearGradient>
+
+      <!-- Inactive vertebra gradient -->
+      <linearGradient id="coolSpine" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#D4E8F5" />
+        <stop offset="100%" stop-color="#8FBFDD" />
+      </linearGradient>
+
+      <!-- Soft body halo -->
+      <radialGradient id="halo" cx="50%" cy="45%" r="55%">
+        <stop offset="0%" stop-color="#C9E3F4" stop-opacity="0.7" />
+        <stop offset="100%" stop-color="#C9E3F4" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Soft halo behind the figure -->
+    <ellipse cx="260" cy="380" rx="240" ry="360" fill="url(#halo)" />
+
+    {/* ===== Skull ===== */}
+    {!isSitting && (
+      <g transform={isForwardHead ? 'translate(40, 0) rotate(-22, 260, 120)' : 'translate(0, 0)'}>
+        <ellipse cx="260" cy="120" rx="68" ry="82" fill="url(#bodyGradient)" stroke="#5B9EC9" stroke-width="1.5" opacity="0.85" />
+        {/* jaw outline */}
+        <path d="M 208 150 Q 210 195 260 210 Q 310 195 312 150" fill="none" stroke="#5B9EC9" stroke-width="1.2" opacity="0.6" />
+        {/* eye socket hints */}
+        <ellipse cx="238" cy="115" rx="10" ry="6" fill="#2C5F8A" opacity="0.22" />
+        <ellipse cx="282" cy="115" rx="10" ry="6" fill="#2C5F8A" opacity="0.22" />
+      </g>
+    )}
+
+    {/* ===== Sitting posture: abstract seated body silhouette ===== */}
+    {isSitting && (
+      <g opacity="0.85">
+        {/* head */}
+        <circle cx="340" cy="130" r="52" fill="url(#bodyGradient)" stroke="#5B9EC9" stroke-width="1.5" />
+        {/* torso slouched forward */}
+        <path d="M 310 175 Q 285 260 260 340 Q 245 420 280 470 L 430 470 Q 445 420 430 360 Q 410 275 385 200 Z" fill="url(#bodyGradient)" stroke="#5B9EC9" stroke-width="1.2" />
+        {/* thigh / seat */}
+        <path d="M 260 470 Q 220 490 150 510 L 150 560 L 460 560 L 460 490 L 280 475 Z" fill="url(#bodyGradient)" opacity="0.7" stroke="#5B9EC9" stroke-width="1" />
+        {/* lower leg */}
+        <path d="M 170 560 L 180 740 L 230 740 L 230 560 Z" fill="url(#bodyGradient)" opacity="0.65" stroke="#5B9EC9" stroke-width="1" />
+        <path d="M 380 560 L 390 740 L 440 740 L 440 560 Z" fill="url(#bodyGradient)" opacity="0.65" stroke="#5B9EC9" stroke-width="1" />
+      </g>
+    )}
+
+    {/* ===== Standing body ===== */}
+    {!isSitting && (
+      <g opacity="0.8">
+        {/* shoulders / ribcage */}
+        <path d="M 180 220 Q 150 280 160 360 Q 170 440 190 510 L 330 510 Q 350 440 360 360 Q 370 280 340 220 Q 310 200 260 200 Q 210 200 180 220 Z"
+              fill="url(#bodyGradient)" stroke="#5B9EC9" stroke-width="1.4" />
+        {/* rib lines */}
+        {[260, 285, 310, 335, 360, 385].map((y) => (
+          <path d={`M 195 ${y} Q 260 ${y + 8} 325 ${y}`} fill="none" stroke="#5B9EC9" stroke-width="0.8" opacity="0.45" />
+        ))}
+        {/* pelvis */}
+        <path d="M 190 510 Q 180 555 200 595 L 320 595 Q 340 555 330 510 Z" fill="url(#bodyGradient)" stroke="#5B9EC9" stroke-width="1.2" />
+        {/* legs hint */}
+        <path d="M 210 595 L 215 780 L 250 780 L 258 595 Z" fill="url(#bodyGradient)" opacity="0.6" />
+        <path d="M 262 595 L 270 780 L 305 780 L 310 595 Z" fill="url(#bodyGradient)" opacity="0.6" />
+      </g>
+    )}
+
+    {/* =====================================================
+         SPINE COLUMN — 24 vertebrae, bottom-up
+         Cervical: v1-v7  Thoracic: v8-v19  Lumbar: v20-v24
+         ===================================================== */}
+    {(() => {
+      // Vertebra positions: anchored along the body centreline
+      // For forward-head variants, cervical drifts forward (right)
+      const spineCenterX = isSitting ? 370 : 260;
+      const baseY = isSitting ? 455 : 580;
+      const topY = isSitting ? 175 : 200;
+
+      // Generate 24 vertebrae evenly spaced with a gentle S-curve
+      const vertebrae = Array.from({ length: 24 }, (_, i) => {
+        const t = i / 23;
+        const y = baseY - t * (baseY - topY);
+
+        // S-curve offset (spine has natural curves)
+        let xOffset = Math.sin(t * Math.PI * 1.6) * 14;
+
+        // Forward head variant: cervical pushes forward
+        if (isForwardHead && i >= 17) {
+          const cervicalT = (i - 17) / 6;
+          xOffset += cervicalT * 55;
+        }
+        // Sitting variant: lumbar slumps, thoracic rounds
+        if (isSitting) {
+          if (i < 8) xOffset += 4; // lumbar flatten
+          if (i >= 8 && i < 18) xOffset += -12 - (i - 8) * 2; // thoracic rounds backward (left)
+        }
+
+        const size = 1 + (1 - t) * 0.35; // lumbar slightly larger
+        const idx = i; // 0 = bottom lumbar, 23 = top cervical
+        const region: 'lumbar' | 'thoracic' | 'cervical' =
+          idx < 5 ? 'lumbar' : idx < 17 ? 'thoracic' : 'cervical';
+
+        const isHot =
+          accent === 'full' ||
+          (accent === 'lumbar' && region === 'lumbar') ||
+          (accent === 'thoracic' && region === 'thoracic') ||
+          (accent === 'cervical' && region === 'cervical');
+
+        return { x: spineCenterX + xOffset, y, size, isHot, region };
+      });
+
+      return (
+        <g filter="url(#spine-glow)">
+          {vertebrae.map((v) => (
+            <g transform={`translate(${v.x}, ${v.y}) scale(${v.size})`}>
+              {/* vertebra body — rounded rectangle */}
+              <rect
+                x="-14"
+                y="-7"
+                width="28"
+                height="13"
+                rx="4"
+                fill={v.isHot ? 'url(#hotSpine)' : 'url(#coolSpine)'}
+                stroke={v.isHot ? '#C75419' : '#4B88B3'}
+                stroke-width="0.8"
+                opacity={v.isHot ? 1 : 0.85}
+              />
+              {/* spinous process (back nub) */}
+              <ellipse
+                cx="0"
+                cy="8"
+                rx="5"
+                ry="3.5"
+                fill={v.isHot ? 'url(#hotSpine)' : 'url(#coolSpine)'}
+                opacity={v.isHot ? 0.95 : 0.75}
+              />
+              {/* inner highlight */}
+              {v.isHot && (
+                <rect x="-11" y="-4.5" width="22" height="2" rx="1" fill="#FFE9B8" opacity="0.8" />
+              )}
+            </g>
+          ))}
+        </g>
+      );
+    })()}
+
+    {/* Shield + medical cross accent (top right) — matches reference */}
+    {!isSitting && (
+      <g transform="translate(380, 340)">
+        <path
+          d="M 0 0 L 48 0 Q 58 0 58 10 L 58 42 Q 58 62 29 78 Q 0 62 0 42 L 0 10 Q 0 0 0 0 Z"
+          fill="#2C5F8A"
+          stroke="#1B3A5C"
+          stroke-width="1"
+          filter="url(#spine-glow)"
+          opacity="0.96"
+        />
+        <rect x="24" y="18" width="10" height="36" rx="1.5" fill="white" />
+        <rect x="11" y="31" width="36" height="10" rx="1.5" fill="white" />
+      </g>
+    )}
+
+    {/* Phone (held in hands) for text-neck variant */}
+    {variant === 'spine-phone' && (
+      <g transform="translate(330, 460) rotate(-18)">
+        <rect x="0" y="0" width="80" height="130" rx="10" fill="#1B3A5C" stroke="#0F2540" stroke-width="1.5" />
+        <rect x="6" y="12" width="68" height="106" rx="3" fill="#5B9EC9" opacity="0.4" />
+        <circle cx="40" cy="125" r="2" fill="#4B88B3" />
+      </g>
+    )}
+
+    {/* Hands at temples for headache variant */}
+    {variant === 'spine-headache' && (
+      <g opacity="0.85">
+        <ellipse cx="165" cy="135" rx="28" ry="18" fill="url(#bodyGradient)" stroke="#5B9EC9" stroke-width="1.2" transform="rotate(-20 165 135)" />
+        <ellipse cx="355" cy="135" rx="28" ry="18" fill="url(#bodyGradient)" stroke="#5B9EC9" stroke-width="1.2" transform="rotate(20 355 135)" />
+        {/* pain radiating lines */}
+        {[0, 1, 2, 3].map((i) => (
+          <path d={`M ${220 + i * 20} ${75 - i * 5} Q ${230 + i * 22} ${55 - i * 5} ${240 + i * 24} ${45 - i * 5}`}
+                stroke="#FFA331" stroke-width="2.5" fill="none" opacity={0.7 - i * 0.12} stroke-linecap="round" />
+        ))}
+      </g>
+    )}
+  </svg>
+</div>
+
+<style>
+  .spine-graphic {
+    display: block;
+    filter: drop-shadow(0 20px 40px rgba(44, 95, 138, 0.15));
+  }
+</style>
