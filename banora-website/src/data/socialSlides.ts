@@ -123,4 +123,4 @@ export function getSlide(slug: string): SocialSlide | undefined {
   return socialSlides.find((s) => s.slug === slug);
 }
 
-// build-trigger: 2026-04-14
+// build-trigger: 2026-04-14 (post-reconnect)
