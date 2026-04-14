@@ -1,0 +1,395 @@
+---
+/**
+ * Premium social media slide template — Banora Chiropractic.
+ *
+ * Designed to be rendered at exactly 1080×1080 (Instagram / Facebook feed)
+ * and screenshotted or puppeteered to PNG. Every element is built with
+ * CSS / SVG so it exports crisp at any pixel density.
+ *
+ * Also supports 1080×1350 (portrait) and 1080×1920 (story) via the
+ * `format` prop — internal layout adapts automatically.
+ */
+
+import type { SocialSlide } from '../../data/socialSlides';
+import SpineGraphic from './SpineGraphic.astro';
+
+interface Props {
+  slide: SocialSlide;
+  format?: 'square' | 'portrait' | 'story';
+}
+
+const { slide, format = 'square' } = Astro.props;
+
+const dimensions = {
+  square:   { w: 1080, h: 1080 },
+  portrait: { w: 1080, h: 1350 },
+  story:    { w: 1080, h: 1920 },
+}[format];
+
+// Render headline with <em> accent inline
+const headlineHtml = slide.headline;
+---
+
+<div
+  class:list={['slide', `slide--${format}`]}
+  style={`--slide-w: ${dimensions.w}px; --slide-h: ${dimensions.h}px;`}
+  data-slug={slide.slug}
+>
+  {/* ============ BACKGROUND LAYERS ============ */}
+  <div class="bg-gradient"></div>
+  <div class="bg-radial"></div>
+
+  {/* Sparkle / particle overlay — 60 randomly placed stars */}
+  <svg class="sparkles" aria-hidden="true" viewBox="0 0 1080 1080" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="sparkle" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+        <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.4" />
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    {Array.from({ length: 70 }).map((_, i) => {
+      // Deterministic pseudo-random placement so SSR + CSR match
+      const seed = i * 2654435761;
+      const x = (seed & 0xffff) / 0xffff * 1080;
+      const y = ((seed >> 16) & 0xffff) / 0xffff * 1080;
+      const r = 1 + ((seed >> 8) & 0x7) * 0.6;
+      const opacity = 0.25 + ((seed >> 12) & 0x7) * 0.08;
+      return <circle cx={x} cy={y} r={r} fill="url(#sparkle)" opacity={opacity} />;
+    })}
+  </svg>
+
+  {/* Top curved accent line — subtle architectural flourish */}
+  <svg class="top-arc" aria-hidden="true" viewBox="0 0 1080 200" preserveAspectRatio="none">
+    <path d="M 0 140 Q 540 20 1080 140" stroke="#5B9EC9" stroke-width="1.5" fill="none" opacity="0.35" />
+    <path d="M 0 160 Q 540 40 1080 160" stroke="#8FBFDD" stroke-width="1" fill="none" opacity="0.25" />
+  </svg>
+
+  {/* Bottom curved accent — mirrors the top */}
+  <svg class="bottom-arc" aria-hidden="true" viewBox="0 0 1080 120" preserveAspectRatio="none">
+    <path d="M 0 0 Q 540 100 1080 0" stroke="#5B9EC9" stroke-width="1.5" fill="none" opacity="0.3" />
+  </svg>
+
+  {/* ============ LOGO ============ */}
+  <div class="logo">
+    <img src="/images/logo-horizontal.png" alt="Banora Chiropractic" width="320" height="128" />
+  </div>
+
+  {/* ============ HERO ANATOMY (right side) ============ */}
+  <div class="hero-graphic">
+    {slide.graphic === 'custom' && slide.heroImage ? (
+      <img src={slide.heroImage} alt="" />
+    ) : (
+      <SpineGraphic variant={slide.graphic} accent={slide.accent ?? 'full'} />
+    )}
+  </div>
+
+  {/* ============ CONTENT (left side) ============ */}
+  <div class="content">
+    {/* FUN FACT pill */}
+    <div class="badge">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#1B3A5C" stroke-width="2.4" />
+        <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="#1B3A5C" stroke-width="2.8" stroke-linecap="round" />
+      </svg>
+      <span>{slide.badge}</span>
+    </div>
+
+    {/* Headline */}
+    <h1 class="headline" set:html={headlineHtml.toUpperCase().replace(/<EM>/g, '<em>').replace(/<\/EM>/g, '</em>')}></h1>
+
+    {/* Card stack */}
+    <ul class="cards">
+      {slide.cards.map((card) => (
+        <li class="card">
+          <span class="check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <path d="M5 12.5 L10 17.5 L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            </svg>
+          </span>
+          <span class="card-text">{card}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  {/* ============ CTA BLOCK (bottom) ============ */}
+  <div class="cta-block">
+    <p class="sub-tagline">{slide.subTagline.toUpperCase()}</p>
+    <a href={slide.ctaHref} class="cta-button" target="_blank" rel="noopener noreferrer">
+      {slide.ctaText.toUpperCase()}
+    </a>
+  </div>
+</div>
+
+<style>
+  /* =====================================================
+     SLIDE CANVAS — fixed pixel dimensions for export
+     ===================================================== */
+  .slide {
+    position: relative;
+    width: var(--slide-w);
+    height: var(--slide-h);
+    overflow: hidden;
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    color: #1B3A5C;
+    isolation: isolate;
+    box-shadow: 0 30px 80px rgba(27, 58, 92, 0.18);
+    border-radius: 6px;
+  }
+
+  /* Layered gradient background — rich, never flat */
+  .bg-gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      #BFDCEF 0%,
+      #DEEEF7 35%,
+      #F1F8FC 70%,
+      #FFFFFF 100%
+    );
+    z-index: 0;
+  }
+  .bg-radial {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 75% 45%, rgba(143, 191, 221, 0.45) 0%, transparent 55%),
+      radial-gradient(circle at 20% 85%, rgba(212, 232, 245, 0.6) 0%, transparent 50%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Sparkle particles */
+  .sparkles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+
+  /* Top decorative arc */
+  .top-arc {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    width: 100%;
+    height: 200px;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .bottom-arc {
+    position: absolute;
+    bottom: 60px; left: 0; right: 0;
+    width: 100%;
+    height: 120px;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* =====================================================
+     LOGO
+     ===================================================== */
+  .logo {
+    position: absolute;
+    top: 42px;
+    left: 52px;
+    z-index: 10;
+  }
+  .logo img {
+    height: 82px;
+    width: auto;
+    display: block;
+  }
+
+  /* =====================================================
+     HERO ANATOMY GRAPHIC (right side)
+     ===================================================== */
+  .hero-graphic {
+    position: absolute;
+    right: -40px;
+    top: 120px;
+    width: 560px;
+    height: 760px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .hero-graphic :global(svg),
+  .hero-graphic :global(.spine-graphic),
+  .hero-graphic img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* =====================================================
+     CONTENT (left side)
+     ===================================================== */
+  .content {
+    position: absolute;
+    top: 170px;
+    left: 52px;
+    width: 620px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* FUN FACT pill */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    background: #FFFFFF;
+    border-radius: 999px;
+    box-shadow:
+      0 4px 12px rgba(27, 58, 92, 0.08),
+      0 1px 3px rgba(27, 58, 92, 0.06),
+      inset 0 0 0 1px rgba(91, 158, 201, 0.25);
+    width: fit-content;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    color: #1B3A5C;
+  }
+  .badge svg {
+    flex-shrink: 0;
+  }
+
+  /* Headline */
+  .headline {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 74px;
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    color: #1B3A5C;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .headline :global(em) {
+    font-style: normal;
+    font-size: 1.25em;
+    color: #2C5F8A;
+    background: linear-gradient(180deg, #2C5F8A 0%, #1B3A5C 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+  }
+
+  /* Card stack */
+  .cards {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 18px 22px;
+    box-shadow:
+      0 6px 18px rgba(27, 58, 92, 0.08),
+      0 1px 3px rgba(27, 58, 92, 0.05),
+      inset 0 0 0 1px rgba(91, 158, 201, 0.15);
+    font-size: 22px;
+    font-weight: 500;
+    color: #1B3A5C;
+    line-height: 1.25;
+  }
+  .card .check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #2C5F8A 0%, #1B3A5C 100%);
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(27, 58, 92, 0.25);
+  }
+
+  /* =====================================================
+     CTA BLOCK (bottom)
+     ===================================================== */
+  .cta-block {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 64px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+  .sub-tagline {
+    font-family: 'Outfit', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #1B3A5C;
+    margin: 0;
+  }
+  .cta-button {
+    display: inline-block;
+    padding: 22px 72px;
+    background: linear-gradient(180deg, #2C5F8A 0%, #1B3A5C 100%);
+    color: #FFFFFF;
+    border-radius: 999px;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    box-shadow:
+      0 12px 30px rgba(27, 58, 92, 0.35),
+      0 4px 10px rgba(27, 58, 92, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease;
+  }
+  .cta-button:hover {
+    transform: translateY(-2px);
+  }
+
+  /* =====================================================
+     FORMAT ADAPTATIONS
+     ===================================================== */
+  .slide--portrait .headline { font-size: 80px; }
+  .slide--portrait .content { top: 220px; width: 700px; }
+  .slide--portrait .hero-graphic { top: 200px; height: 900px; }
+
+  .slide--story {
+    width: 1080px;
+    height: 1920px;
+  }
+  .slide--story .content {
+    top: 380px;
+    width: 860px;
+    left: 110px;
+  }
+  .slide--story .headline { font-size: 96px; }
+  .slide--story .hero-graphic {
+    top: 860px;
+    right: 50%;
+    transform: translateX(50%);
+    width: 720px;
+    height: 900px;
+  }
+  .slide--story .logo img { height: 110px; }
+  .slide--story .logo { top: 80px; left: 80px; }
+  .slide--story .cta-block { bottom: 140px; }
+  .slide--story .cta-button { font-size: 34px; padding: 28px 92px; }
+  .slide--story .sub-tagline { font-size: 34px; }
+</style>

@@ -1,0 +1,151 @@
+---
+/**
+ * Social media slide gallery — internal preview page.
+ *
+ * Not linked from the main site nav. Visit /social to see every slide
+ * at scaled-down thumbnail size, then click through to render individual
+ * slides at full 1080×1080 for screenshotting.
+ */
+
+import { socialSlides } from '../../data/socialSlides';
+import SocialSlide from '../../components/social/SocialSlide.astro';
+---
+
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Social Slides — Banora Chiropractic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 48px 32px;
+      background: #F5F7FA;
+      font-family: 'Outfit', system-ui, sans-serif;
+      color: #1A1A1A;
+    }
+    .page-head {
+      max-width: 1400px;
+      margin: 0 auto 40px;
+    }
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1B3A5C;
+      margin: 0 0 8px;
+    }
+    .page-head p {
+      color: #6B7280;
+      margin: 0;
+      max-width: 760px;
+      line-height: 1.55;
+    }
+    .grid {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 32px;
+    }
+    .card-link {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 10px 30px rgba(27, 58, 92, 0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .thumb:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 50px rgba(27, 58, 92, 0.18);
+    }
+    /* Scale the 1080×1080 slide into thumbnail */
+    .thumb :global(.slide) {
+      transform: scale(calc(360 / 1080));
+      transform-origin: top left;
+    }
+    .meta {
+      margin-top: 14px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .meta .title {
+      font-weight: 600;
+      color: #1B3A5C;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+    .meta .cat {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #6B7280;
+      background: white;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #E5E7EB;
+      flex-shrink: 0;
+    }
+    .formats {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .formats a {
+      font-size: 11px;
+      color: #2C5F8A;
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid #D4E8F5;
+      border-radius: 6px;
+      background: white;
+    }
+    .formats a:hover {
+      background: #EDF5FA;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-head">
+    <h1>Social Media Slides</h1>
+    <p>
+      Preview every slide at thumbnail size. Click a tile to open the full 1080×1080 render for screenshotting
+      or exporting. Use the format links for Portrait (1080×1350) and Story (1080×1920) variants.
+    </p>
+  </div>
+
+  <div class="grid">
+    {socialSlides.map((slide) => (
+      <div>
+        <a class="card-link" href={`/social/${slide.slug}`}>
+          <div class="thumb">
+            <SocialSlide slide={slide} format="square" />
+          </div>
+          <div class="meta">
+            <span class="title">{slide.headline.replace(/<\/?em>/g, '')}</span>
+            <span class="cat">{slide.category}</span>
+          </div>
+        </a>
+        <div class="formats">
+          <a href={`/social/${slide.slug}?format=square`}>1:1 Feed</a>
+          <a href={`/social/${slide.slug}?format=portrait`}>4:5 Portrait</a>
+          <a href={`/social/${slide.slug}?format=story`}>9:16 Story</a>
+        </div>
+      </div>
+    ))}
+  </div>
+</body>
+</html>
